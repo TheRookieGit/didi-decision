@@ -730,10 +730,18 @@
   }
 
   inputs.forEach(id => {
-    $(id).addEventListener('input', () => {
+    const el = $(id);
+    el.addEventListener('input', () => {
       if (persistKeys.includes(id)) saveSettings();
       calculate();
     });
+    // Select all text on focus so typing replaces instead of appending
+    el.addEventListener('focus', (e) => {
+      // setTimeout needed because mobile Safari otherwise deselects
+      setTimeout(() => e.target.select(), 0);
+    });
+    // Also handle mouse-up to prevent desktop browsers from clearing selection
+    el.addEventListener('mouseup', (e) => e.preventDefault());
   });
 
   loadSettings();

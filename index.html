@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0a0a0a">
+<title>打车 vs 自驾</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500;700&family=Noto+Sans+SC:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  :root {
+    --bg: #0a0a0b;
+    --bg-card: #141416;
+    --bg-elev: #1c1c20;
+    --border: #26262c;
+    --border-strong: #3a3a42;
+    --text: #f4f1ea;
+    --text-dim: #8a867d;
+    --text-muted: #545049;
+    --accent: #d4a574;
+    --accent-warm: #e8b788;
+    --go-drive: #7fb069;
+    --go-taxi: #e07856;
+    --neutral: #8a867d;
+  }
+
+  html, body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Noto Sans SC', -apple-system, sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    overscroll-behavior: none;
+  }
+
+  body {
+    background:
+      radial-gradient(ellipse at top, rgba(212, 165, 116, 0.04) 0%, transparent 50%),
+      linear-gradient(180deg, #0a0a0b 0%, #0a0a0b 100%);
+    padding: 24px 20px 60px;
+    max-width: 520px;
+    margin: 0 auto;
+  }
+
+  header {
+    padding: 24px 0 32px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 28px;
+  }
+
+  .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 700;
+    font-size: 40px;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    margin-bottom: 8px;
+  }
+
+  h1 .italic {
+    font-style: italic;
+    font-weight: 400;
+    color: var(--accent);
+  }
+
+  .subtitle {
+    font-size: 13px;
+    color: var(--text-dim);
+    font-weight: 400;
+  }
+
+  /* Verdict panel */
+  .verdict {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px 20px;
+    margin-bottom: 24px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.3s ease;
+  }
+
+  .verdict::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, transparent 0%, rgba(255,255,255,0.02) 100%);
+    pointer-events: none;
+  }
+
+  .verdict.drive {
+    border-color: rgba(127, 176, 105, 0.4);
+    background: linear-gradient(135deg, rgba(127, 176, 105, 0.08), var(--bg-card) 60%);
+  }
+
+  .verdict.taxi {
+    border-color: rgba(224, 120, 86, 0.4);
+    background: linear-gradient(135deg, rgba(224, 120, 86, 0.08), var(--bg-card) 60%);
+  }
+
+  .verdict-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .verdict-main {
+    font-family: 'Fraunces', serif;
+    font-size: 44px;
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    margin-bottom: 8px;
+  }
+
+  .verdict.drive .verdict-main { color: var(--go-drive); }
+  .verdict.taxi .verdict-main { color: var(--go-taxi); }
+  .verdict.neutral .verdict-main { color: var(--text-dim); }
+
+  .verdict-detail {
+    font-size: 14px;
+    color: var(--text-dim);
+    line-height: 1.5;
+  }
+
+  .verdict-amount {
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 500;
+  }
+
+  /* Input cards */
+  .section-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin: 28px 4px 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  .input-grid {
+    display: grid;
+    gap: 12px;
+  }
+
+  .input-field {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: border-color 0.2s ease;
+  }
+
+  .input-field:focus-within {
+    border-color: var(--accent);
+  }
+
+  .input-field label {
+    display: block;
+    color: var(--text-dim);
+    font-size: 13px;
+    margin-bottom: 4px;
+  }
+
+  .input-field .hint {
+    font-size: 11px;
+    color: var(--text-muted);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  .input-field input[type="number"] {
+    width: 120px;
+    background: transparent;
+    border: none;
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 22px;
+    font-weight: 500;
+    text-align: right;
+    -webkit-appearance: none;
+    -moz-appearance: textfield;
+  }
+
+  .input-field input::-webkit-outer-spin-button,
+  .input-field input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+
+  .input-field input:focus {
+    outline: none;
+  }
+
+  .input-field input::placeholder {
+    color: var(--text-muted);
+  }
+
+  .unit {
+    color: var(--text-muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    margin-left: 8px;
+  }
+
+  /* Toggle */
+  .toggle-field {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .toggle-field .label-group label {
+    color: var(--text);
+    font-size: 15px;
+  }
+
+  .toggle {
+    position: relative;
+    width: 48px;
+    height: 28px;
+    background: var(--border-strong);
+    border-radius: 999px;
+    transition: background 0.2s;
+    flex-shrink: 0;
+  }
+
+  .toggle::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 22px;
+    height: 22px;
+    background: var(--text);
+    border-radius: 50%;
+    transition: transform 0.2s;
+  }
+
+  .toggle-field.on .toggle {
+    background: var(--accent);
+  }
+
+  .toggle-field.on .toggle::after {
+    transform: translateX(20px);
+    background: var(--bg);
+  }
+
+  /* Breakdown */
+  .breakdown {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    margin-top: 16px;
+  }
+
+  .breakdown-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    font-size: 13px;
+    color: var(--text-dim);
+  }
+
+  .breakdown-row:not(:last-child) {
+    border-bottom: 1px dashed var(--border);
+  }
+
+  .breakdown-row.total {
+    padding-top: 14px;
+    color: var(--text);
+    font-weight: 500;
+    font-size: 15px;
+  }
+
+  .breakdown-value {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 500;
+  }
+
+  /* Settings */
+  details {
+    margin-top: 24px;
+  }
+
+  summary {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px 18px;
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: var(--text-dim);
+    font-size: 13px;
+  }
+
+  summary::-webkit-details-marker { display: none; }
+
+  summary::after {
+    content: '+';
+    font-family: 'JetBrains Mono', monospace;
+    color: var(--accent);
+    font-size: 18px;
+    transition: transform 0.2s;
+  }
+
+  details[open] summary::after {
+    transform: rotate(45deg);
+  }
+
+  details[open] summary {
+    border-radius: 12px 12px 0 0;
+    border-bottom-color: transparent;
+  }
+
+  .settings-body {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-top: none;
+    border-radius: 0 0 12px 12px;
+    padding: 8px 18px 16px;
+  }
+
+  .reset-btn {
+    display: block;
+    width: 100%;
+    margin-top: 14px;
+    padding: 12px;
+    background: transparent;
+    border: 1px dashed var(--border-strong);
+    border-radius: 10px;
+    color: var(--text-muted);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .reset-btn:hover,
+  .reset-btn:active {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .save-flash {
+    position: fixed;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--bg-elev);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    padding: 10px 20px;
+    border-radius: 999px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.3s ease;
+    z-index: 100;
+  }
+
+  .save-flash.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+    animation: fadeOut 1.8s forwards;
+  }
+
+  @keyframes fadeOut {
+    0%, 40% { opacity: 1; }
+    100% { opacity: 0; transform: translateX(-50%) translateY(-10px); }
+  }
+
+  .footer-note {
+    text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    color: var(--text-muted);
+    letter-spacing: 0.1em;
+    margin-top: 32px;
+    line-height: 1.8;
+  }
+
+  .footer-note span {
+    color: var(--accent);
+  }
+
+  /* Subtle grain overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='0.9' /%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.35'/%3E%3C/svg%3E");
+    opacity: 0.03;
+    z-index: 1000;
+    mix-blend-mode: overlay;
+  }
+
+  @media (max-width: 380px) {
+    h1 { font-size: 34px; }
+    .verdict-main { font-size: 36px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">DECISION ENGINE · GZ</div>
+  <h1>打车<span class="italic"> or </span>自驾</h1>
+  <div class="subtitle">奔驰 GL 2013 · 广州 · 实时计算</div>
+</header>
+
+<!-- Verdict -->
+<div class="verdict neutral" id="verdict">
+  <div class="verdict-label">VERDICT</div>
+  <div class="verdict-main" id="verdictMain">—</div>
+  <div class="verdict-detail" id="verdictDetail">输入距离和滴滴价格</div>
+</div>
+
+<!-- Primary inputs -->
+<div class="section-title">CORE</div>
+<div class="input-grid">
+  <div class="input-field">
+    <div>
+      <label>行驶距离</label>
+      <div class="hint">滴滴APP显示的预计距离</div>
+    </div>
+    <div>
+      <input type="number" id="distance" placeholder="0" step="0.5" inputmode="decimal">
+      <span class="unit">km</span>
+    </div>
+  </div>
+
+  <div class="input-field">
+    <div>
+      <label>滴滴专车报价</label>
+      <div class="hint">含预估时长费和服务费</div>
+    </div>
+    <div>
+      <input type="number" id="didiPrice" placeholder="0" step="1" inputmode="decimal">
+      <span class="unit">元</span>
+    </div>
+  </div>
+
+  <div class="input-field">
+    <div>
+      <label>目的地停车费</label>
+      <div class="hint">预计停留时长 × 单价</div>
+    </div>
+    <div>
+      <input type="number" id="parkingFee" placeholder="0" step="5" inputmode="decimal" value="0">
+      <span class="unit">元</span>
+    </div>
+  </div>
+
+  <div class="toggle-field" id="highwayToggle" onclick="toggleHighway()">
+    <div class="label-group">
+      <label>跨城走高速</label>
+      <div class="hint">自动加 0.5元/km 高速费</div>
+    </div>
+    <div class="toggle"></div>
+  </div>
+</div>
+
+<!-- Breakdown -->
+<div class="section-title">BREAKDOWN</div>
+<div class="breakdown" id="breakdown">
+  <div class="breakdown-row">
+    <span>油费（距离 × 油耗 × 油价）</span>
+    <span class="breakdown-value" id="fuelCost">—</span>
+  </div>
+  <div class="breakdown-row">
+    <span>高速费</span>
+    <span class="breakdown-value" id="tollCost">—</span>
+  </div>
+  <div class="breakdown-row">
+    <span>停车费</span>
+    <span class="breakdown-value" id="parkingDisplay">—</span>
+  </div>
+  <div class="breakdown-row total">
+    <span>自驾总成本</span>
+    <span class="breakdown-value" id="selfDriveTotal">—</span>
+  </div>
+  <div class="breakdown-row total" style="color: var(--accent);">
+    <span>滴滴专车</span>
+    <span class="breakdown-value" id="didiDisplay">—</span>
+  </div>
+  <div class="breakdown-row total">
+    <span>差额</span>
+    <span class="breakdown-value" id="diff">—</span>
+  </div>
+</div>
+
+<!-- Settings -->
+<details>
+  <summary>车辆 / 油价设置</summary>
+  <div class="settings-body">
+    <div class="input-grid">
+      <div class="input-field" style="background: var(--bg-elev)">
+        <div>
+          <label>油耗</label>
+          <div class="hint">GL 2013 实际 12-15</div>
+        </div>
+        <div>
+          <input type="number" id="fuelConsumption" value="13" step="0.5" inputmode="decimal">
+          <span class="unit">L/100km</span>
+        </div>
+      </div>
+
+      <div class="input-field" style="background: var(--bg-elev)">
+        <div>
+          <label>95号油价</label>
+          <div class="hint">广州 2026/4/22 均价</div>
+        </div>
+        <div>
+          <input type="number" id="gasPrice" value="9.50" step="0.01" inputmode="decimal">
+          <span class="unit">元/L</span>
+        </div>
+      </div>
+
+      <div class="input-field" style="background: var(--bg-elev)">
+        <div>
+          <label>便利性补贴</label>
+          <div class="hint">不用找车位 / 可喝酒的隐性价值</div>
+        </div>
+        <div>
+          <input type="number" id="conveniencePremium" value="10" step="5" inputmode="decimal">
+          <span class="unit">元</span>
+        </div>
+      </div>
+    </div>
+
+    <button class="reset-btn" onclick="resetSettings()">重置为默认值</button>
+  </div>
+</details>
+
+<div class="save-flash" id="saveFlash">已保存</div>
+
+<div class="footer-note">
+  <span>·</span> V = F·D + T + P <span>·</span><br>
+  F = 油耗 × 油价 / 100<br>
+  若 滴滴 ≤ V + 便利补贴 → 打车
+</div>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const inputs = ['distance', 'didiPrice', 'parkingFee', 'fuelConsumption', 'gasPrice', 'conveniencePremium'];
+  const persistKeys = ['fuelConsumption', 'gasPrice', 'conveniencePremium', 'parkingFee'];
+  const STORAGE_KEY = 'decision_engine_gz_v1';
+  let highway = false;
+  let storageAvailable = false;
+
+  // Detect if localStorage works (graceful fallback for sandboxed envs)
+  try {
+    const testKey = '__test__';
+    localStorage.setItem(testKey, '1');
+    localStorage.removeItem(testKey);
+    storageAvailable = true;
+  } catch (e) {
+    storageAvailable = false;
+  }
+
+  function saveSettings() {
+    if (!storageAvailable) return;
+    try {
+      const data = {};
+      persistKeys.forEach(k => data[k] = $(k).value);
+      data.highway = highway;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      showSaveFlash();
+    } catch (e) {}
+  }
+
+  function loadSettings() {
+    if (!storageAvailable) return;
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return;
+      const data = JSON.parse(raw);
+      persistKeys.forEach(k => {
+        if (data[k] !== undefined && data[k] !== '') $(k).value = data[k];
+      });
+      if (data.highway) {
+        highway = true;
+        $('highwayToggle').classList.add('on');
+      }
+    } catch (e) {}
+  }
+
+  function showSaveFlash() {
+    const flash = $('saveFlash');
+    if (!flash) return;
+    flash.classList.remove('show');
+    void flash.offsetWidth;
+    flash.classList.add('show');
+  }
+
+  function resetSettings() {
+    if (!confirm('重置车辆/油价/便利补贴为默认值？（不影响当前的距离和滴滴价格）')) return;
+    if (storageAvailable) {
+      try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+    }
+    $('fuelConsumption').value = 13;
+    $('gasPrice').value = 9.50;
+    $('conveniencePremium').value = 10;
+    $('parkingFee').value = 0;
+    highway = false;
+    $('highwayToggle').classList.remove('on');
+    calculate();
+  }
+
+  function toggleHighway() {
+    highway = !highway;
+    $('highwayToggle').classList.toggle('on', highway);
+    saveSettings();
+    calculate();
+  }
+
+  function fmt(n) {
+    if (isNaN(n) || n === null) return '—';
+    return '¥' + n.toFixed(1);
+  }
+
+  function calculate() {
+    const distance = parseFloat($('distance').value) || 0;
+    const didiPrice = parseFloat($('didiPrice').value) || 0;
+    const parkingFee = parseFloat($('parkingFee').value) || 0;
+    const fuelCons = parseFloat($('fuelConsumption').value) || 13;
+    const gasPrice = parseFloat($('gasPrice').value) || 9.5;
+    const convenience = parseFloat($('conveniencePremium').value) || 0;
+
+    const fuelCost = distance * fuelCons * gasPrice / 100;
+    const tollCost = highway ? distance * 0.5 : 0;
+    const selfDrive = fuelCost + tollCost + parkingFee;
+    const taxiEffective = didiPrice - convenience;  // Subtract convenience premium from taxi to make it "feel" cheaper
+    const diff = didiPrice - selfDrive;
+
+    $('fuelCost').textContent = distance > 0 ? fmt(fuelCost) : '—';
+    $('tollCost').textContent = highway ? fmt(tollCost) : '—';
+    $('parkingDisplay').textContent = parkingFee > 0 ? fmt(parkingFee) : '¥0.0';
+    $('selfDriveTotal').textContent = distance > 0 ? fmt(selfDrive) : '—';
+    $('didiDisplay').textContent = didiPrice > 0 ? fmt(didiPrice) : '—';
+    $('diff').textContent = (distance > 0 && didiPrice > 0) ?
+      (diff >= 0 ? '+' + fmt(diff).slice(1) : '-' + fmt(-diff).slice(1)) : '—';
+
+    // Verdict logic
+    const verdict = $('verdict');
+    const main = $('verdictMain');
+    const detail = $('verdictDetail');
+
+    if (distance <= 0 || didiPrice <= 0) {
+      verdict.className = 'verdict neutral';
+      main.textContent = '—';
+      detail.textContent = '输入距离和滴滴价格';
+      return;
+    }
+
+    // Apply convenience adjustment: Didi gets a bonus because no parking/drinking concerns
+    const effectiveSelfDrive = selfDrive + convenience;
+
+    if (didiPrice <= effectiveSelfDrive * 0.9) {
+      // Strong taxi win
+      verdict.className = 'verdict taxi';
+      main.textContent = '打车';
+      detail.innerHTML = `专车 <span class="verdict-amount">${fmt(didiPrice)}</span> 比自驾综合成本 <span class="verdict-amount">${fmt(effectiveSelfDrive)}</span> 便宜 <span class="verdict-amount">${fmt(effectiveSelfDrive - didiPrice)}</span>`;
+    } else if (didiPrice <= effectiveSelfDrive) {
+      verdict.className = 'verdict taxi';
+      main.textContent = '倾向打车';
+      detail.innerHTML = `价格接近，考虑便利性，打车更省心`;
+    } else if (didiPrice <= effectiveSelfDrive * 1.15) {
+      verdict.className = 'verdict neutral';
+      main.textContent = '五五开';
+      detail.innerHTML = `成本差 <span class="verdict-amount">${fmt(didiPrice - effectiveSelfDrive)}</span>，看心情`;
+    } else if (didiPrice <= effectiveSelfDrive * 1.5) {
+      verdict.className = 'verdict drive';
+      main.textContent = '自驾';
+      detail.innerHTML = `自驾 <span class="verdict-amount">${fmt(selfDrive)}</span> 比专车 <span class="verdict-amount">${fmt(didiPrice)}</span> 省 <span class="verdict-amount">${fmt(didiPrice - selfDrive)}</span>`;
+    } else {
+      verdict.className = 'verdict drive';
+      main.textContent = '必须自驾';
+      detail.innerHTML = `专车贵出 <span class="verdict-amount">${fmt(didiPrice - selfDrive)}</span>，差距悬殊`;
+    }
+  }
+
+  inputs.forEach(id => {
+    $(id).addEventListener('input', () => {
+      if (persistKeys.includes(id)) saveSettings();
+      calculate();
+    });
+  });
+
+  loadSettings();
+  calculate();
+</script>
+
+</body>
+</html>
